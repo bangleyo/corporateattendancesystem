@@ -5,9 +5,10 @@ import { Observable } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { HeaderService } from '../../../core/services/header.service';
 import { LayoutService } from '../../../core/services/layout.service';
+import {Employee} from '../../../core/models/employee.model';
 
 interface UserSession {
-  readonly role: 'STUDENT' | 'ADMIN' | 'LECTURER';
+  readonly role: 'STAFF' | 'HR';
   readonly name: string;
   readonly username: string;
   readonly nim?: string;
@@ -25,8 +26,7 @@ export class TopbarComponent implements OnInit {
   readonly pageTitle$: Observable<string>;
   readonly isSidebarCollapsed: Signal<boolean>;
 
-  currentUser: UserSession | null = null;
-  displayName: string = '';
+  currentUser: Employee | null = null;
 
   constructor(
     private readonly authService: AuthService,
@@ -53,15 +53,14 @@ export class TopbarComponent implements OnInit {
     if (!sessionData) return;
 
     try {
-      const parsedSession = JSON.parse(sessionData) as UserSession;
+      const parsedSession = JSON.parse(sessionData) as Employee;
 
-      if (parsedSession.role === 'STUDENT' && !parsedSession.nim) {
+      if (!parsedSession.username) {
         this.authService.logout();
         return;
       }
 
       this.currentUser = parsedSession;
-      this.displayName = parsedSession.name || 'User';
 
     } catch (error) {
       console.warn('Invalid session data detected, clearing storage.');

@@ -1,50 +1,63 @@
 <div class="dashboard-header">
-  <h2>Kelas Sedang Berlangsung</h2>
+  <h2>Dashboard Absensi</h2>
 </div>
 
 @if (isLoading) {
   <div class="loading">
-    <div class="spinner"></div> Memuat kelas...
+    <div class="spinner"></div> Memuat data absensi...
   </div>
 } @else {
-  <div class="courses-grid">
-    @for (session of classSessions; track session.id) {
-      <article class="course-card">
-        <header class="course-header">
-          <h3 class="course-name">{{ session.course.name }}</h3>
-          <div class="course-time">{{ session.timeRange }}</div>
-        </header>
+  <div class="attendance-container">
 
-        <div class="course-body">
-          <div class="course-info">
-            <div class="info-item">
-              <span class="info-icon" aria-hidden="true">⏱️</span>
-              <span>{{ session.duration }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-icon" aria-hidden="true">📍</span>
-              <span>{{ session.place }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-icon" aria-hidden="true">👨‍🏫</span>
-              <span>{{ session.lecturer }}</span>
+    <article class="course-card attendance-card">
+      <header class="course-header">
+        <h3 class="course-name">
+          {{ today | date: 'EEEE, d MMMM y' : '' : 'id-ID' }}
+        </h3>
+        <div class="course-time">
+          Status:
+          <span [class]="getStatusClass()">{{ getStatusLabel() }}</span>
+        </div>
+      </header>
+
+      <div class="course-body">
+        <div class="course-info">
+          <div class="info-item">
+            <span class="info-icon" aria-hidden="true">☀️</span>
+            <div class="detail-text">
+              <span class="label">Jam Masuk </span>
+              <span class="value">{{ attendanceData?.clockInTime ? (attendanceData?.clockInTime | date:'HH:mm') : '--:--' }}</span>
             </div>
           </div>
 
-          <button
-            type="button"
-            class="attendance-btn"
-            [disabled]="session.hasAttended"
-            (click)="openScanner(session.id)">
-            {{ session.hasAttended ? 'Sudah Absen' : 'Absen Sekarang' }}
-          </button>
-        </div>
-      </article>
-    }
+          <div class="info-item">
+            <span class="info-icon" aria-hidden="true">🌙</span>
+            <div class="detail-text">
+              <span class="label">Jam Pulang </span>
+              <span class="value">{{ attendanceData?.clockOutTime ? (attendanceData?.clockOutTime | date:'HH:mm') : '--:--' }}</span>
+            </div>
+          </div>
 
-    @if (classSessions.length === 0) {
-      <div class="no-data">Tidak ada kelas yang berlangsung saat ini.</div>
-    }
+          <div class="info-item">
+            <span class="info-icon" aria-hidden="true">📍</span>
+            <div class="detail-text">
+              <span class="label">Lokasi Terakhir </span>
+              <span class="value">{{ locationName }}</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="attendance-btn"
+          [class.btn-out]="currentAction === 'CLOCK_OUT'"
+          [disabled]="currentAction === 'COMPLETED'"
+          (click)="openScanner()">
+          {{ getButtonLabel() }}
+        </button>
+      </div>
+    </article>
+
   </div>
 }
 
@@ -59,7 +72,7 @@
     <div class="qr-modal-overlay" (click)="closeScanner()"></div>
     <div class="qr-modal-content">
       <div class="qr-header">
-        <h3>Scan QR Code Absensi</h3>
+        <h3>Scan QR {{ currentAction === 'CLOCK_IN' ? 'Masuk' : 'Pulang' }}</h3>
         <button class="qr-close" (click)="closeScanner()" aria-label="Close modal">×</button>
       </div>
 
@@ -68,7 +81,7 @@
         <canvas #qrCanvas style="display: none;"></canvas>
         <div class="qr-overlay">
           <div class="qr-frame"></div>
-          <p>Arahkan kamera ke QR Code</p>
+          <p>Arahkan kamera ke QR Code Kantor</p>
         </div>
       </div>
 

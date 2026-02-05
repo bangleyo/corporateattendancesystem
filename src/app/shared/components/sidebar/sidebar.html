@@ -14,13 +14,13 @@
     <div class="user-card" *ngIf="!isCollapsed()">
       <div class="user-avatar-lg">👤</div>
 
-      <ng-container *ngIf="currentUser.role === 'STUDENT'">
-        <div class="user-name">{{ currentUser.name }}</div>
-        <div class="user-nim">{{ displayName }}</div>
+      <ng-container *ngIf="currentUser.role === 'STAFF'">
+        <div class="user-name">{{ currentUser.fullName }}</div>
+        <div class="user-nim">{{ currentUser.department }}</div>
       </ng-container>
 
       <div class="user-program">
-        {{ currentUser.role === 'STUDENT' ? currentUser.major : 'ADMINISTRATOR' }}
+        {{ currentUser.position }}
       </div>
     </div>
 
@@ -36,18 +36,7 @@
         </button>
       </li>
 
-      <li class="nav-item">
-        <button
-          class="nav-link"
-          [class.active]="isRouteActive('course')"
-          (click)="navigateTo('course', 'Matakuliah')"
-          title="Matakuliah">
-          <span class="nav-icon">📚</span>
-          <span class="nav-text" *ngIf="!isCollapsed()">Matakuliah</span>
-        </button>
-      </li>
-
-      <ng-container *ngIf="currentUser.role === 'ADMIN'">
+      <ng-container *ngIf="currentUser.role === 'HR'">
         <li class="nav-item">
           <button
             class="nav-link"

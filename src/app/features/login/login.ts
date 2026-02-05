@@ -4,6 +4,7 @@ import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import {Router} from '@angular/router';
 
 import {AuthService} from '../../core/services/auth.service';
+import {switchMap} from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -45,48 +46,62 @@ export class LoginComponent implements OnInit {
 
     this.isLoading = true;
     this.errorMessage = '';
-    this.successMessage = '';
-
     const { username, password, remember } = this.loginForm.value;
 
-    this.authService.login({ username, password }).subscribe({
-        next: () => {
-          this.handleSuccess(username, remember);
-        },
-        error: (err) => {
-          this.isLoading = false;
-          this.errorMessage = err.error?.message || 'Username atau kata sandi salah.';
-          this.loginForm.get('password')?.reset();
-        }
-      });
+    this.authService.login({ username, password }).pipe(
+      // Setelah login sukses, langsung panggil getMyInfo
+      switchMap(() => this.authService.getMyInfo())
+    ).subscribe({
+      next: (response) => {
+        // Masuk ke sini berarti Login sukses DAN getMyInfo sukses
+        // Data user sudah tersimpan di signal dan storage oleh auth.service
+        this.handleSuccess(username, remember);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        console.error(err);
+        this.errorMessage = err.error?.message || 'Gagal login atau memuat data user.';
+      }
+    });
   }
 
   private handleSuccess(username: string, remember: boolean): void {
     this.successMessage = 'Login Berhasil! Mengalihkan...';
+
+    // Simpan username untuk "Remember Me" (fitur form, bukan session login)
     if (remember) {
       localStorage.setItem('savedUsername', username);
     } else {
       localStorage.removeItem('savedUsername');
     }
 
+    // Redirect
     setTimeout(() => {
       this.navigateByRole();
     }, 1500);
   }
 
   private navigateByRole(): void {
+    // Sekarang data user pasti sudah ada karena getMyInfo sudah selesai
     const user = this.authService.getUser();
-    const role = user?.role?.toUpperCase(); // Jaga-jaga case sensitive
+
+    // Tambahkan pengecekan null safety
+    if (!user || !user.role) {
+      this.router.navigate(['/dashboard']);
+      return;
+    }
+
+    const role = user.role.toUpperCase();
 
     switch (role) {
-      case 'ADMIN':
+      case 'HR':
         this.router.navigate(['/admin/dashboard']);
         break;
-      case 'STUDENT':
+      case 'STAFF':
         this.router.navigate(['/dashboard']);
         break;
       default:
-        this.router.navigate(['/dashboard']); // Fallback route
+        this.router.navigate(['/dashboard']);
         break;
     }
     this.isLoading = false;

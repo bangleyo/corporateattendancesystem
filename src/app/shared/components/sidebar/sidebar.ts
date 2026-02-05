@@ -1,14 +1,15 @@
-import {ChangeDetectionStrategy, Component, OnInit, Signal, signal} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Signal, signal} from '@angular/core';
 import {Router, RouterModule} from '@angular/router';
 import {NgIf} from '@angular/common';
 import {AuthService} from '../../../core/services/auth.service';
 import {HeaderService} from '../../../core/services/header.service';
 import {LayoutService} from '../../../core/services/layout.service';
+import {Employee} from '../../../core/models/employee.model';
+import {EmployeeService} from '../../../core/services/employee.service';
 
 export enum UserRole {
-  STUDENT = 'STUDENT',
-  ADMIN = 'ADMIN',
-  LECTURER = 'LECTURER'
+  STAFF = 'STAFF',
+  HR = 'HR',
 }
 
 interface UserSession {
@@ -29,14 +30,16 @@ interface UserSession {
 })
 export class SidebarComponent implements OnInit {
   isCollapsed: Signal<boolean>;
+  isLoading = true;
 
-  user = signal<UserSession | null>(null);
+  user = signal<Employee | null>(null);
 
   constructor(
     private readonly authService: AuthService,
     private readonly router: Router,
     private readonly headerService: HeaderService,
-    private readonly layoutService: LayoutService
+    private readonly layoutService: LayoutService,
+    private cdr: ChangeDetectorRef
   ) {
     this.isCollapsed = this.layoutService.isSidebarCollapsed;
   }
@@ -50,8 +53,8 @@ export class SidebarComponent implements OnInit {
     if (!sessionData) return this.handleUnauthorized();
 
     try {
-      const parsedUser = JSON.parse(sessionData) as UserSession;
-      if (parsedUser.role === UserRole.STUDENT && !parsedUser.nim) {
+      const parsedUser = JSON.parse(sessionData) as Employee;
+      if (!parsedUser.username) {
         return this.handleUnauthorized();
       }
       this.user.set(parsedUser);
@@ -68,7 +71,7 @@ export class SidebarComponent implements OnInit {
     const currentUser = this.user();
     if (!currentUser) return false;
 
-    const prefix = currentUser.role === UserRole.ADMIN ? '/admin' : '';
+    const prefix = currentUser.role === UserRole.HR ? '/admin' : '';
     const fullPath = `${prefix}/${basePath}`;
 
     return this.router.url.includes(fullPath);
@@ -79,7 +82,7 @@ export class SidebarComponent implements OnInit {
     if (!currentUser) return;
 
     this.headerService.updateTitle(title);
-    const routePrefix = currentUser.role === UserRole.ADMIN ? '/admin' : '';
+    const routePrefix = currentUser.role === UserRole.HR ? '/admin' : '';
     const targetRoute = `${routePrefix}/${path}`;
 
     try {
@@ -105,9 +108,5 @@ export class SidebarComponent implements OnInit {
   private handleUnauthorized(): void {
     this.authService.logout();
     this.router.navigate(['/login'], { replaceUrl: true });
-  }
-
-  get displayName(): string {
-    return this.user()?.nim ? `NIM ${this.user()?.nim}` : '';
   }
 }

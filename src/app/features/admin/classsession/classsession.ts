@@ -1,47 +1,31 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 
-// Components & Services
-import { SharedTableComponent } from '../../../shared/table/table';
-import { ClassSessionService } from '../../../core/services/class_session.service';
-import { ClassSession } from '../../../core/models/class_session.model';
-import { QRService } from '../../../core/services/qr.service';
+// Gunakan Service & Model Baru
+import { QrManagementService } from '../../../core/services/qr-management.service';
+import { QrToken } from '../../../core/models/qr-token.model';
 
 @Component({
   selector: 'app-class-session',
   templateUrl: './classsession.html',
   styleUrls: [
     '../../../../styles/shared/header.css',
-    '../../../shared/table/table.css',
+    '../../../../styles/shared/course-card.css',
     '../../../../styles/shared/admin-pages.css'
   ],
   standalone: true,
-  imports: [CommonModule, FormsModule, SharedTableComponent],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ClassSessionComponent implements OnInit {
-  // Data State
-  classSessions: ClassSession[] = [];
+
+  // State sekarang menampung QrToken, bukan ClassSession
+  activeToken: QrToken | null = null;
+
   loading = true;
+  actionLoading = false;
 
-  // Table Configuration
-  tableColumns = [
-    { key: 'course.name', label: 'Matkul' },
-    { key: 'course.code', label: 'Kode' },
-    { key: 'lecturer', label: 'Dosen' },
-    { key: 'place', label: 'Ruangan' },
-    { key: 'timeRange', label: 'Waktu' }
-  ];
-
-  // Delete Modal State
-  showDeleteModal = false;
-  selectedClassSession: ClassSession | null = null;
-  deleteLoading = false;
-
-  // 1. TAMBAHKAN STATE TOAST
   toastState = {
     show: false,
     message: '',
@@ -49,116 +33,102 @@ export class ClassSessionComponent implements OnInit {
   };
 
   constructor(
-    private classSessionService: ClassSessionService,
-    private qrService: QRService,
-    private router: Router,
+    private qrService: QrManagementService, // Inject Service Baru
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    this.loadClassSessions();
+    this.loadCurrentQr();
   }
 
-  loadClassSessions(): void {
+  /**
+   * LOAD CURRENT QR
+   * Mengambil token aktif dari backend.
+   */
+  loadCurrentQr(): void {
     this.loading = true;
-    this.classSessionService.getClassSession()
+    this.qrService.getCurrentQrToken()
       .pipe(finalize(() => {
         this.loading = false;
         this.cdr.detectChanges();
       }))
       .subscribe({
         next: (res) => {
-          this.classSessions = res.data || [];
+          this.activeToken = res.data;
         },
         error: (err) => {
-          console.error('Gagal memuat sesi kelas:', err);
-          this.showToast('Gagal memuat data.', 'error');
+          console.error('Gagal memuat QR:', err);
+          // Jika 404 (belum ada token), biarkan activeToken null agar UI menampilkan state kosong
+          if (err.status !== 404) {
+            this.showToast('Gagal memuat data QR Code.', 'error');
+          }
         }
       });
   }
 
-  // --- ACTIONS ---
-
-  createClassSession(): void {
-    this.router.navigate(['/admin/class-session/form']);
-  }
-
-  editClassSession(session: any): void {
-    this.router.navigate(['/admin/class-session/form'], {
-      queryParams: { id: session.id }
-    });
-  }
-
-  downloadQR(item: any): void {
-    if (!item.qrToken) {
-      this.showToast('QR Token tidak tersedia.', 'error');
+  /**
+   * REGENERATE QR
+   */
+  regenerateQR(): void {
+    if (!confirm('Generate QR baru? QR Code lama tidak akan berlaku lagi.')) {
       return;
     }
 
-    this.qrService.downloadQr(item.qrToken).subscribe({
-      next: (blob: Blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        const safeName = (item.course?.name || 'Session').replace(/[^a-z0-9]/gi, '_');
-        link.download = `QR_${safeName}_${item.course?.code || ''}.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-      },
-      error: (err) => {
-        console.error('Download gagal:', err);
-        this.showToast('Gagal mengunduh QR Code.', 'error');
-      }
-    });
-  }
-
-  // --- DELETE LOGIC ---
-
-  deleteClassSession(session: any): void {
-    this.selectedClassSession = session;
-    this.showDeleteModal = true;
-  }
-
-  confirmDelete(): void {
-    if (!this.selectedClassSession) return;
-
-    this.deleteLoading = true;
-    this.cdr.detectChanges();
-
-    this.classSessionService.deleteClassSession(this.selectedClassSession.id)
-      .pipe(
-        finalize(() => {
-          this.deleteLoading = false;
-          this.closeDeleteModal();
-          this.cdr.detectChanges();
-        })
-      )
+    this.actionLoading = true;
+    this.qrService.regenerateQrToken()
+      .pipe(finalize(() => {
+        this.actionLoading = false;
+        this.cdr.detectChanges();
+      }))
       .subscribe({
-        next: () => {
-          // 2. TAMPILKAN TOAST SUKSES
-          this.showToast('Sesi kelas berhasil dihapus!', 'success');
-          this.loadClassSessions();
+        next: (res) => {
+          this.activeToken = res.data; // Update UI dengan token baru
+          this.showToast('Token baru berhasil dibuat!', 'success');
         },
         error: (err) => {
-          console.error('Delete error:', err);
-          // 3. TAMPILKAN TOAST ERROR
-          this.showToast('Gagal menghapus sesi kelas.', 'error');
+          console.error('Regenerate failed:', err);
+          this.showToast('Gagal membuat token baru.', 'error');
         }
       });
   }
 
-  closeDeleteModal(): void {
-    this.showDeleteModal = false;
-    this.selectedClassSession = null;
+  /**
+   * DOWNLOAD QR IMAGE
+   */
+  downloadQR(): void {
+    if (!this.activeToken || !this.activeToken.tokenCode) {
+      this.showToast('Token belum tersedia.', 'error');
+      return;
+    }
+
+    this.actionLoading = true;
+    this.qrService.downloadQrImage(this.activeToken.tokenCode)
+      .pipe(finalize(() => {
+        this.actionLoading = false;
+        this.cdr.detectChanges();
+      }))
+      .subscribe({
+        next: (blob: Blob) => {
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `QR_OFFICE_${Date.now()}.png`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+
+          this.showToast('QR Image berhasil diunduh.', 'success');
+        },
+        error: (err) => {
+          this.showToast('Gagal mengunduh gambar QR.', 'error');
+        }
+      });
   }
 
-  // 4. HELPER FUNCTION TOAST
   private showToast(message: string, type: 'success' | 'error'): void {
     this.toastState = { show: true, message, type };
     this.cdr.detectChanges();
-
     setTimeout(() => {
       this.toastState.show = false;
       this.cdr.detectChanges();

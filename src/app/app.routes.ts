@@ -51,14 +51,14 @@ export const routes: Routes = [
       {
         path: 'course',
         component: CourseComponent,
-        canActivate: [roleGuard('STUDENT')]
+        canActivate: [roleGuard('STAFF')]
       },
 
       // 3. ADMIN SPECIFIC PAGES (Hanya Admin)
       // Semua route di bawah ini otomatis diawali dengan "/admin/..."
       {
         path: 'admin',
-        canActivate: [roleGuard('ADMIN')],
+        canActivate: [roleGuard('HR')],
         children: [
           // Dashboard & Attendance
           { path: 'dashboard', component: AdminDashboardComponent },

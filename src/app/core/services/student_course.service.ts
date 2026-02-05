@@ -21,7 +21,7 @@ export class StudentCourseService {
 
   getEnrollCourse(nimParam?: string): Observable<ApiResponse> {
     // Ambil NIM dari parameter ATAU dari user yang sedang login
-    const nim = nimParam || this.authService.getUser()?.nim;
+    const nim = "ASdas";
 
     if (!nim) {
       console.warn('NIM tidak ditemukan pada session user.');

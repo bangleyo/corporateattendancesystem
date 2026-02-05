@@ -41,56 +41,56 @@ export class AdminDashboardAttendanceComponent implements OnInit {
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.params['id'];
-    if (idParam) {
-      this.id = Number(idParam);
-      this.loadAttendance(this.id);
-    } else {
-      this.back();
-    }
+    // if (idParam) {
+    //   this.id = Number(idParam);
+    //   this.loadAttendance(this.id);
+    // } else {
+    //   this.back();
+    // }
   }
 
   loadAttendance(id: number): void {
-    this.loading = true;
-    this.attendanceService.getUserAttendance(id)
-      .pipe(finalize(() => {
-        this.loading = false;
-        this.cdr.detectChanges();
-      }))
-      .subscribe({
-        next: (res) => {
-          this.attendanceUser = res.data || [];
-        },
-        error: (err) => {
-          console.error('Gagal memuat data kehadiran:', err);
-        }
-      });
+    // this.loading = true;
+    // this.attendanceService.getUserAttendance(id)
+    //   .pipe(finalize(() => {
+    //     this.loading = false;
+    //     this.cdr.detectChanges();
+    //   }))
+    //   .subscribe({
+    //     next: (res) => {
+    //       this.attendanceUser = res.data || [];
+    //     },
+    //     error: (err) => {
+    //       console.error('Gagal memuat data kehadiran:', err);
+    //     }
+    //   });
   }
 
   back(): void {
-    this.router.navigate(['/admin/dashboard']);
+    // this.router.navigate(['/admin/dashboard']);
   }
 
   downloadReport(): void {
-    if (!this.id) return;
-
-    // Optional: Tambahkan loading state khusus download jika perlu
-    this.attendanceService.downloadReport(this.id).subscribe({
-      next: (blob: Blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Laporan_Absensi.xlsx`;
-        document.body.appendChild(a);
-        a.click();
-
-        // Cleanup
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-      },
-      error: (err) => {
-        console.error('Download error:', err);
-        alert('Gagal mengunduh laporan.');
-      }
-    });
+    // if (!this.id) return;
+    //
+    // // Optional: Tambahkan loading state khusus download jika perlu
+    // this.attendanceService.downloadReport(this.id).subscribe({
+    //   next: (blob: Blob) => {
+    //     const url = window.URL.createObjectURL(blob);
+    //     const a = document.createElement('a');
+    //     a.href = url;
+    //     a.download = `Laporan_Absensi.xlsx`;
+    //     document.body.appendChild(a);
+    //     a.click();
+    //
+    //     // Cleanup
+    //     document.body.removeChild(a);
+    //     window.URL.revokeObjectURL(url);
+    //   },
+    //   error: (err) => {
+    //     console.error('Download error:', err);
+    //     alert('Gagal mengunduh laporan.');
+    //   }
+    // });
   }
 }

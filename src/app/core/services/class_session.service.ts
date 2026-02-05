@@ -46,18 +46,6 @@ export class ClassSessionService {
     return this.http.post(`${this.apiUrl}/class_session`, body);
   }
 
-  updateClassSession(form: ClassSessionForm): Observable<any> {
-    const body = {
-      startTime: form.startTime,
-      endTime: form.endTime,
-      latitude: form.latitude,
-      longitude: form.longitude,
-      lecturer: form.lecturer,
-      place: form.place,
-    };
-    return this.http.put(`${this.apiUrl}/class_session/${form.id}`, body);
-  }
-
   deleteClassSession(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/class_session/${id}`);
   }

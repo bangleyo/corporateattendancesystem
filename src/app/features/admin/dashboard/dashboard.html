@@ -1,53 +1,58 @@
 <div class="dashboard-header">
-  <h2>Monitoring Kelas Aktif</h2>
+  <h2>Monitoring Absensi</h2>
+  <p>Data Absensi Karyawan</p>
 </div>
 
-@if (loading) {
-  <div class="loading">
-    <div class="spinner"></div> Memuat data sesi kelas...
+<div class="filter-container">
+
+  <div class="form-group">
+    <label>Tipe Laporan</label>
+    <select [(ngModel)]="filterType" (change)="loadAttendanceData()" class="form-control">
+      <option value="DAILY">Harian</option>
+      <option value="MONTHLY">Bulanan</option>
+      <option value="YEARLY">Tahunan</option>
+    </select>
   </div>
-} @else {
-  <div class="courses-grid">
-    @for (session of classSessions; track session.id) {
-      <article class="course-card">
-        <header class="course-header">
-          <h3 class="course-name">{{ session.course.name }}</h3>
-          <div class="course-time">{{ session.timeRange }}</div>
-        </header>
 
-        <div class="course-body">
-          <div class="course-info">
-            <div class="info-item">
-              <span class="info-icon" aria-hidden="true">⏱️</span>
-              <span>{{ session.duration }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-icon" aria-hidden="true">📍</span>
-              <span>{{ session.place }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-icon" aria-hidden="true">👨‍🏫</span>
-              <span>{{ session.lecturer }}</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            class="attendance-btn"
-            (click)="navigateToDetail(session.id)">
-            Lihat Kehadiran
-          </button>
-        </div>
-      </article>
-    }
-
-    @if (classSessions.length === 0) {
-      <div class="no-data">
-        Tidak ada sesi kelas yang aktif saat ini.
-      </div>
-    }
+  <div class="form-group" *ngIf="filterType === 'DAILY'">
+    <label>Pilih Tanggal</label>
+    <input type="date"
+           [(ngModel)]="selectedDate"
+           (change)="loadAttendanceData()"
+           class="form-control">
   </div>
-}
+
+  <div class="form-group" *ngIf="filterType === 'MONTHLY'">
+    <label>Bulan</label>
+    <select [(ngModel)]="selectedMonth" (change)="loadAttendanceData()" class="form-control">
+      <option *ngFor="let m of months" [value]="m.val">{{ m.label }}</option>
+    </select>
+  </div>
+
+  <div class="form-group" *ngIf="filterType === 'MONTHLY' || filterType === 'YEARLY'">
+    <label>Tahun</label>
+    <input type="number"
+           [(ngModel)]="selectedYear"
+           (change)="loadAttendanceData()"
+           class="form-control">
+  </div>
+
+  <div class="form-group download-wrapper">
+    <button class="btn-download" (click)="downloadReport()" [disabled]="loading">
+      📥 Excel
+    </button>
+  </div>
+
+</div>
+
+<div style="margin-top: 20px;">
+  <app-shared-table
+    [data]="attendanceList"
+    [columns]="tableColumns"
+    [loading]="loading">
+    <ng-template></ng-template>
+  </app-shared-table>
+</div>
 
 <div class="toast-popup"
      [class.show]="toastState.show"

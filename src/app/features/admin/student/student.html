@@ -1,28 +1,24 @@
 <div class="dashboard-header">
-  <h2>Manajemen Mahasiswa</h2>
-  <p>Kelola data mahasiswa dan rencana studi (KRS)</p>
+  <h2>Manajemen Karyawan</h2>
+  <p>Kelola data karyawan dan akun pengguna</p>
 </div>
 
 <div class="page-actions">
-  <button class="btn-add" (click)="createStudent()">+ Tambah Mahasiswa</button>
+  <button class="btn-add" (click)="createEmployee()">+ Tambah Karyawan</button>
 </div>
 
 <app-shared-table
-  [data]="students"
+  [data]="employees"
   [columns]="tableColumns"
   [loading]="loading">
 
   <ng-template #actionTemplate let-item>
     <div class="actions">
-      <button class="btn btn-edit" (click)="editStudent(item)" title="Edit Data">
+      <button class="btn btn-edit" (click)="editEmployee(item)" title="Edit Data">
         Edit
       </button>
 
-      <button class="btn btn-course" (click)="studentCourse(item)" title="Lihat Matakuliah">
-        📚 Matkul
-      </button>
-
-      <button class="btn btn-delete" (click)="deleteStudent(item)" title="Hapus Data">
+      <button class="btn btn-delete" (click)="deleteEmployee(item)" title="Non-aktifkan Karyawan">
         Hapus
       </button>
     </div>
@@ -33,16 +29,16 @@
   <div class="delete-modal" (click)="$event.stopPropagation()">
 
     <div class="delete-modal-header">
-      <h3>Hapus Mahasiswa?</h3>
+      <h3>Non-aktifkan Karyawan?</h3>
     </div>
 
     <div class="delete-modal-body">
       <p>
-        Anda akan menghapus mahasiswa:<br>
-        <strong>{{ selectedStudent?.name }}</strong><br>
-        <span class="text-muted">(NIM: {{ selectedStudent?.nim }})</span>
+        Anda akan menonaktifkan karyawan:<br>
+        <strong>{{ selectedEmployee?.fullName }}</strong><br>
+        <span class="text-muted">(NIK: {{ selectedEmployee?.employeeCode }})</span>
       </p>
-      <span class="delete-warning">⚠️ Data user dan riwayat studi akan dihapus permanen.</span>
+      <span class="delete-warning">⚠️ Akun login pengguna ini juga akan dimatikan.</span>
     </div>
 
     <div class="delete-modal-actions">
@@ -50,7 +46,7 @@
         Batal
       </button>
       <button class="btn btn-delete" (click)="confirmDelete()" [disabled]="deleteLoading">
-        {{ deleteLoading ? 'Menghapus...' : 'Ya, Hapus' }}
+        {{ deleteLoading ? 'Memproses...' : 'Ya, Non-aktifkan' }}
       </button>
     </div>
 

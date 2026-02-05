@@ -1,6 +1,7 @@
 export interface QrToken {
   id?: number;
-  tokenCode: string; // Kode unik, misal: "OFFICE-X82J9A"
-  validUntil?: string; // Tanggal kadaluarsa
+  tokenCode: string;
+  validUntil?: string;
   createdAt?: string;
+  status?: boolean
 }

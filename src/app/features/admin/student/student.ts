@@ -7,6 +7,8 @@ import {finalize} from 'rxjs';
 import {SharedTableComponent} from '../../../shared/table/table';
 import {Student} from '../../../core/models/student.model';
 import {StudentService} from '../../../core/services/student.service';
+import {Employee} from '../../../core/models/employee.model';
+import {EmployeeService} from '../../../core/services/employee.service';
 
 @Component({
   selector: 'app-admin-student',
@@ -21,17 +23,19 @@ import {StudentService} from '../../../core/services/student.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminStudentComponent implements OnInit {
-  students: Student[] = [];
+  employees: Employee[] = [];
   loading = true;
 
+  // Sesuaikan kolom dengan data Employee dari Backend
   tableColumns = [
-    { key: 'name', label: 'Nama Lengkap' },
-    { key: 'nim', label: 'NIM' },
-    { key: 'major', label: 'Program Studi' },
+    { key: 'fullName', label: 'Nama Karyawan' },
+    { key: 'employeeCode', label: 'NIK / Kode' },
+    { key: 'department', label: 'Departemen' },
+    { key: 'position', label: 'Jabatan' }
   ];
 
   showDeleteModal = false;
-  selectedStudent: Student | null = null;
+  selectedEmployee: Employee | null = null;
   deleteLoading = false;
 
   toastState = {
@@ -41,69 +45,63 @@ export class AdminStudentComponent implements OnInit {
   };
 
   constructor(
-    private studentService: StudentService,
+    private employeeService: EmployeeService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    this.loadStudents();
+    this.loadEmployees();
   }
 
-  loadStudents(): void {
+  loadEmployees(): void {
     this.loading = true;
-    this.studentService.getStudents()
+    this.employeeService.getEmployees()
       .pipe(finalize(() => {
         this.loading = false;
         this.cdr.detectChanges();
       }))
       .subscribe({
         next: (res) => {
-          this.students = res.data || [];
+          this.employees = res.data || [];
         },
         error: (err) => {
-          console.error('Gagal memuat data mahasiswa:', err);
-          this.showToast('Gagal memuat data mahasiswa.', 'error');
+          console.error('Gagal memuat data karyawan:', err);
+          this.showToast('Gagal memuat data karyawan.', 'error');
         }
       });
   }
 
-  createStudent(): void {
+  createEmployee(): void {
+    // Arahkan ke form create employee
     this.router.navigate(['/admin/student/form']);
   }
 
-  editStudent(item: any): void {
+  editEmployee(item: Employee): void {
+    // Arahkan ke form edit, kirim parameter NIK (employeeCode)
     this.router.navigate(['/admin/student/form'], {
       queryParams: {
-        id: item.id,
-        name: item.name,
-        nim: item.nim,
-        major: item.major
+        code: item.employeeCode // Backend menggunakan 'code' untuk identifikasi
       }
     });
   }
 
-  studentCourse(item: any): void {
-    this.router.navigate(['/admin/student/course'], {
-      queryParams: {
-        nim: item.nim,
-        name: item.name,
-      }
-    });
-  }
+  // Hapus "studentCourse" karena karyawan biasanya tidak punya KRS/Matkul
+  // Jika butuh detail lain, bisa ditambahkan function viewDetail(item)
 
-  deleteStudent(item: any): void {
-    this.selectedStudent = item;
+  deleteEmployee(item: Employee): void {
+    this.selectedEmployee = item;
     this.showDeleteModal = true;
   }
 
   confirmDelete(): void {
-    if (!this.selectedStudent) return;
+    if (!this.selectedEmployee) return;
 
     this.deleteLoading = true;
     this.cdr.detectChanges();
 
-    this.studentService.deleteStudent(this.selectedStudent.id)
+    // Backend menggunakan 'employeeCode' untuk delete, bukan ID angka
+    this.employeeService.deleteEmployee(this.selectedEmployee.employeeCode)
       .pipe(
         finalize(() => {
           this.deleteLoading = false;
@@ -113,19 +111,19 @@ export class AdminStudentComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.showToast('Data mahasiswa berhasil dihapus!', 'success');
-          this.loadStudents();
+          this.showToast('Data karyawan berhasil dinonaktifkan!', 'success');
+          this.loadEmployees(); // Reload data
         },
         error: (err) => {
-          console.error('Gagal menghapus mahasiswa:', err);
-          this.showToast('Gagal menghapus data mahasiswa.', 'error');
+          console.error('Gagal menghapus karyawan:', err);
+          this.showToast('Gagal menghapus data karyawan.', 'error');
         }
       });
   }
 
   closeDeleteModal(): void {
     this.showDeleteModal = false;
-    this.selectedStudent = null;
+    this.selectedEmployee = null;
   }
 
   private showToast(message: string, type: 'success' | 'error'): void {

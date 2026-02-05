@@ -41,20 +41,20 @@
           <button
             class="nav-link"
             [class.active]="isRouteActive('class-session')"
-            (click)="navigateTo('class-session', 'Sesi Kelas')"
-            title="Sesi Kelas">
+            (click)="navigateTo('class-session', 'QR Code')"
+            title="QR Code">
             <span class="nav-icon">👨‍🏫</span>
-            <span class="nav-text" *ngIf="!isCollapsed()">Sesi Kelas</span>
+            <span class="nav-text" *ngIf="!isCollapsed()">QR Code</span>
           </button>
         </li>
         <li class="nav-item">
           <button
             class="nav-link"
             [class.active]="isRouteActive('student')"
-            (click)="navigateTo('student', 'Mahasiswa')"
-            title="Mahasiswa">
+            (click)="navigateTo('student', 'Karyawan')"
+            title="Karyawan">
             <span class="nav-icon">👨</span>
-            <span class="nav-text" *ngIf="!isCollapsed()">Mahasiswa</span>
+            <span class="nav-text" *ngIf="!isCollapsed()">Karyawan</span>
           </button>
         </li>
       </ng-container>

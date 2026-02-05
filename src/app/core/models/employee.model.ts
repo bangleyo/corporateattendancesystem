@@ -1,5 +1,6 @@
 export interface Employee {
-  fullName: string; // FIX: ubah dari number ke string
+  employeeCode: string;
+  fullName: string;
   department: string;
   position: string;
   username: string;

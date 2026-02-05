@@ -1,90 +1,180 @@
 <div class="dashboard-header">
-  <h2>{{ mode === 'create' ? 'Tambah Mahasiswa' : 'Edit Mahasiswa' }}</h2>
-  <p>{{ mode === 'create' ? 'Daftarkan mahasiswa baru ke dalam sistem' : 'Perbarui data pribadi mahasiswa' }}</p>
+  <h2>{{ mode === 'create' ? 'Tambah Karyawan' : 'Edit Karyawan' }}</h2>
+  <p>{{ mode === 'create' ? 'Daftarkan karyawan dan akun login baru' : 'Perbarui data profil karyawan' }}</p>
 </div>
 
 <section class="form-section">
   <form
-    #studentForm="ngForm"
-    (ngSubmit)="onSubmit(studentForm)"
+    #employeeForm="ngForm"
+    (ngSubmit)="onSubmit(employeeForm)"
     novalidate>
 
+    <h4 style="margin-bottom: 16px; color: #64748b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+      Informasi Karyawan
+    </h4>
+
     <div class="form-group">
-      <label for="nim" class="form-label">
-        Nomor Induk Mahasiswa (NIM) <span class="required">*</span>
+      <label for="employeeCode" class="form-label">
+        Kode Karyawan / NIK <span class="required">*</span>
       </label>
 
       <div class="input-group">
         <input
-          id="nim"
+          id="employeeCode"
           type="text"
           class="form-input"
-          name="nim"
-          [(ngModel)]="formData.nim"
+          name="employeeCode"
+          [(ngModel)]="formData.employeeCode"
           required
           minlength="3"
-          #nim="ngModel"
+          #employeeCode="ngModel"
           [readonly]="mode === 'edit'"
-          [class.error]="nim.invalid && (nim.dirty || studentForm.submitted)"
-          placeholder="Contoh: 101202001">
+          [class.error]="employeeCode.invalid && (employeeCode.dirty || employeeForm.submitted)"
+          placeholder="Contoh: EMP-HR-001">
       </div>
 
-      <div class="error-message" *ngIf="nim.invalid && (nim.dirty || studentForm.submitted)">
-        <span *ngIf="nim.errors?.['required']">NIM wajib diisi.</span>
-        <span *ngIf="nim.errors?.['minlength']">Minimal 3 karakter.</span>
+      <div class="error-message" *ngIf="employeeCode.invalid && (employeeCode.dirty || employeeForm.submitted)">
+        <span *ngIf="employeeCode.errors?.['required']">NIK wajib diisi.</span>
+        <span *ngIf="employeeCode.errors?.['minlength']">Minimal 3 karakter.</span>
       </div>
     </div>
 
     <div class="form-group">
-      <label for="name" class="form-label">
+      <label for="fullName" class="form-label">
         Nama Lengkap <span class="required">*</span>
       </label>
 
       <div class="input-group">
         <input
-          id="name"
+          id="fullName"
           type="text"
           class="form-input"
-          name="name"
-          [(ngModel)]="formData.name"
+          name="fullName"
+          [(ngModel)]="formData.fullName"
           required
           minlength="3"
-          #name="ngModel"
-          [class.error]="name.invalid && (name.dirty || studentForm.submitted)"
-          placeholder="Contoh: Budi Santoso">
+          #fullName="ngModel"
+          [class.error]="fullName.invalid && (fullName.dirty || employeeForm.submitted)"
+          placeholder="Contoh: Leonardo Siagian">
       </div>
 
-      <div class="error-message" *ngIf="name.invalid && (name.dirty || studentForm.submitted)">
-        <span *ngIf="name.errors?.['required']">Nama wajib diisi.</span>
-        <span *ngIf="name.errors?.['minlength']">Minimal 3 karakter.</span>
+      <div class="error-message" *ngIf="fullName.invalid && (fullName.dirty || employeeForm.submitted)">
+        <span *ngIf="fullName.errors?.['required']">Nama wajib diisi.</span>
       </div>
     </div>
 
-    <div class="form-group">
-      <label for="major" class="form-label">
-        Program Studi <span class="required">*</span>
-      </label>
+    <div class="form-row">
 
-      <div class="input-group">
-        <select
-          id="major"
+      <div class="form-group">
+        <label for="department" class="form-label">
+          Departemen <span class="required">*</span>
+        </label>
+        <div class="input-group">
+          <select
+            id="department"
+            class="form-input"
+            name="department"
+            [(ngModel)]="formData.department"
+            required
+            #department="ngModel"
+            [class.error]="department.invalid && (department.dirty || employeeForm.submitted)">
+
+            <option [ngValue]="null" disabled>-- Pilih Departemen --</option>
+            <option *ngFor="let d of departments" [value]="d">{{ d }}</option>
+          </select>
+        </div>
+        <div class="error-message" *ngIf="department.invalid && (department.dirty || employeeForm.submitted)">
+          <span>Departemen wajib dipilih.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="position" class="form-label">
+          Jabatan / Posisi <span class="required">*</span>
+        </label>
+        <div class="input-group">
+          <input
+            id="position"
+            type="text"
+            class="form-input"
+            name="position"
+            [(ngModel)]="formData.position"
+            required
+            #position="ngModel"
+            placeholder="Contoh: Staff IT"
+            [class.error]="position.invalid && (position.dirty || employeeForm.submitted)">
+        </div>
+        <div class="error-message" *ngIf="position.invalid && (position.dirty || employeeForm.submitted)">
+          <span>Jabatan wajib diisi.</span>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="mode === 'create'">
+      <h4 style="margin: 24px 0 16px 0; color: #64748b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+        Akun Login
+      </h4>
+
+      <div class="form-group">
+        <label for="username" class="form-label">
+          Username <span class="required">*</span>
+        </label>
+        <input
+          id="username"
+          type="text"
           class="form-input"
-          name="major"
-          [(ngModel)]="formData.major"
+          name="username"
+          [(ngModel)]="formData.username"
           required
-          #major="ngModel"
-          [class.error]="major.invalid && (major.dirty || studentForm.submitted)">
+          minlength="4"
+          #username="ngModel"
+          placeholder="Username untuk login"
+          [class.error]="username.invalid && (username.dirty || employeeForm.submitted)">
 
-          <option [ngValue]="null" disabled>-- Pilih Program Studi --</option>
-
-          <option *ngFor="let m of majors" [value]="m">{{ m }}</option>
-        </select>
+        <div class="error-message" *ngIf="username.invalid && (username.dirty || employeeForm.submitted)">
+          <span *ngIf="username.errors?.['required']">Username wajib diisi.</span>
+          <span *ngIf="username.errors?.['minlength']">Minimal 4 karakter.</span>
+        </div>
       </div>
 
-      <div class="error-message" *ngIf="major.invalid && (major.dirty || studentForm.submitted)">
-        <span *ngIf="major.errors?.['required']">Program studi wajib dipilih.</span>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password" class="form-label">
+            Password <span class="required">*</span>
+          </label>
+          <input
+            id="password"
+            type="password"
+            class="form-input"
+            name="password"
+            [(ngModel)]="formData.password"
+            required
+            minlength="6"
+            #password="ngModel"
+            placeholder="******"
+            [class.error]="password.invalid && (password.dirty || employeeForm.submitted)">
+
+          <div class="error-message" *ngIf="password.invalid && (password.dirty || employeeForm.submitted)">
+            <span *ngIf="password.errors?.['required']">Password wajib diisi.</span>
+            <span *ngIf="password.errors?.['minlength']">Minimal 6 karakter.</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="role" class="form-label">
+            Role Akses <span class="required">*</span>
+          </label>
+          <select
+            id="role"
+            class="form-input"
+            name="role"
+            [(ngModel)]="formData.role"
+            required>
+            <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+          </select>
+        </div>
       </div>
-    </div>
+    </ng-container>
 
     <div class="form-actions">
       <button
@@ -98,7 +188,7 @@
       <button
         type="submit"
         class="btn-add"
-        [disabled]="studentForm.invalid || isLoading">
+        [disabled]="employeeForm.invalid || isLoading">
         {{ isLoading ? 'Menyimpan...' : (mode === 'create' ? 'Simpan Data' : 'Simpan Perubahan') }}
       </button>
     </div>

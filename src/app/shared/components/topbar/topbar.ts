@@ -73,8 +73,8 @@ export class TopbarComponent implements OnInit {
     let title = 'Dashboard';
 
     if (currentUrl.includes('/course')) title = 'Matakuliah';
-    else if (currentUrl.includes('/class-session')) title = 'Sesi Kelas';
-    else if (currentUrl.includes('/student')) title = 'Mahasiswa';
+    else if (currentUrl.includes('/class-session')) title = 'QR Code';
+    else if (currentUrl.includes('/student')) title = 'Karyawan';
     else if (currentUrl.includes('/profile')) title = 'Setting';
     else if (currentUrl.includes('/dashboard')) title = 'Dashboard';
 

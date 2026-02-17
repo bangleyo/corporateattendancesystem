@@ -1,10 +1,10 @@
 // src/app/core/services/qr-management.service.ts
 
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { QrToken } from '../models/qr-token.model';
+import {Injectable} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {Observable} from 'rxjs';
+import {environment} from '../../environments/environment';
+import {QrToken} from '../models/qr-token.model';
 
 // Definisikan bentuk response standar dari backend Anda
 interface ApiResponse<T> {
@@ -17,7 +17,6 @@ interface ApiResponse<T> {
   providedIn: 'root'
 })
 export class QrManagementService {
-  // Base URL ke Controller QRCodeController
   private apiUrl = `${environment.apiUrl || 'http://localhost:9191/api/v1'}/qr`;
 
   constructor(private http: HttpClient) {}

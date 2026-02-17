@@ -49,12 +49,9 @@ export class LoginComponent implements OnInit {
     const { username, password, remember } = this.loginForm.value;
 
     this.authService.login({ username, password }).pipe(
-      // Setelah login sukses, langsung panggil getMyInfo
       switchMap(() => this.authService.getMyInfo())
     ).subscribe({
       next: (response) => {
-        // Masuk ke sini berarti Login sukses DAN getMyInfo sukses
-        // Data user sudah tersimpan di signal dan storage oleh auth.service
         this.handleSuccess(username, remember);
       },
       error: (err) => {
@@ -68,7 +65,6 @@ export class LoginComponent implements OnInit {
   private handleSuccess(username: string, remember: boolean): void {
     this.successMessage = 'Login Berhasil! Mengalihkan...';
 
-    // Simpan username untuk "Remember Me" (fitur form, bukan session login)
     if (remember) {
       localStorage.setItem('savedUsername', username);
     } else {
@@ -82,10 +78,8 @@ export class LoginComponent implements OnInit {
   }
 
   private navigateByRole(): void {
-    // Sekarang data user pasti sudah ada karena getMyInfo sudah selesai
     const user = this.authService.getUser();
 
-    // Tambahkan pengecekan null safety
     if (!user || !user.role) {
       this.router.navigate(['/dashboard']);
       return;
@@ -95,7 +89,7 @@ export class LoginComponent implements OnInit {
 
     switch (role) {
       case 'HR':
-        this.router.navigate(['/admin/dashboard']);
+        this.router.navigate(['/hr/dashboard']);
         break;
       case 'STAFF':
         this.router.navigate(['/dashboard']);

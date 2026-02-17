@@ -1,15 +1,13 @@
 import {ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {CommonModule, DatePipe, registerLocaleData} from '@angular/common';
-import localeId from '@angular/common/locales/id'; // Import locale Indonesia
+import {CommonModule, registerLocaleData} from '@angular/common';
+import localeId from '@angular/common/locales/id';
 import {finalize} from 'rxjs';
 import jsQR from 'jsqr';
 
-// Ganti import service sesuai struktur project Anda
 import {AttendanceService} from '../../core/services/attendance.service';
 import {DailyAttendance} from '../../core/models/daily_attendance.model';
 import {HttpClient} from '@angular/common/http';
 
-// Register locale ID untuk format tanggal
 registerLocaleData(localeId, 'id-ID');
 
 @Component({
@@ -18,7 +16,7 @@ registerLocaleData(localeId, 'id-ID');
   styleUrls: [
     '../../../styles/shared/header.css',
     '../../../styles/shared/qr-modal.css',
-    '../../../styles/shared/course-card.css', // Kita reuse style card yang lama
+    '../../../styles/shared/course-card.css',
     '../../../styles/shared/student.pages.css',
   ],
   standalone: true,
@@ -31,10 +29,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   today = new Date();
   locationName: string = '-';
 
-  // Logic State
-  // CLOCK_IN = Belum absen masuk
-  // CLOCK_OUT = Sudah masuk, belum pulang
-  // COMPLETED = Sudah masuk dan pulang
   currentAction: 'CLOCK_IN' | 'CLOCK_OUT' | 'COMPLETED' = 'CLOCK_IN';
 
   // Scanner State
@@ -66,13 +60,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.stopScannerResources();
   }
 
-  // --- API CALLS ---
-
   private fetchTodayAttendance(): void {
     this.isLoading = true;
     this.attendanceService.getTodayAttendance().subscribe({
       next: (response: any) => {
-        // ... logic array/object check (seperti sebelumnya) ...
         if (Array.isArray(response.data)) {
           this.attendanceData = response.data.length > 0 ? response.data[0] : null;
         } else {
@@ -81,14 +72,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
         this.determineActionState();
 
-        // 3. PANGGIL FUNGSI CONVERT ALAMAT DI SINI
         this.resolveLocationAddress();
 
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        // ... error handling
       }
     });
   }
@@ -103,15 +92,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     else if (this.attendanceData.clockInTime && !this.attendanceData.clockOutTime) {
       this.currentAction = 'CLOCK_OUT';
     }
-    // 3. Jika dua-duanya ada -> Selesai
     else {
       this.currentAction = 'COMPLETED';
     }
 
     console.log('Current Action Set To:', this.currentAction); // Debugging
   }
-
-  // --- SCANNER LOGIC ---
 
   openScanner(): void {
     if (this.currentAction === 'COMPLETED') return;
@@ -183,8 +169,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  // --- ATTENDANCE SUBMISSION ---
-
   private async handleQrDetected(qrToken: string): Promise<void> {
     clearInterval(this.scannerInterval);
     this.scannerStatusText = '⏳ Memproses data...';
@@ -192,7 +176,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     try {
       const { lat, lng } = await this.getCurrentLocation();
 
-      // Tentukan Service Call berdasarkan Action saat ini
       let requestObs;
       if (this.currentAction === 'CLOCK_IN') {
         requestObs = this.attendanceService.clockIn(qrToken, lat, lng);
@@ -229,11 +212,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       const options = {
         enableHighAccuracy: true,
-        timeout: 10000, // Maksimal menunggu 10 detik
-        maximumAge: 0   // Jangan gunakan cache lokasi lama
+        timeout: 10000,
+        maximumAge: 0
       };
 
-      // Kita butuh ID untuk menghentikan pencarian nanti
       let watchId: number;
       let hasResolved = false;
 
@@ -271,8 +253,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         options
       );
 
-      // Fallback: Jika setelah 5 detik tidak dapat akurasi tinggi,
-      // paksa ambil lokasi terakhir yang didapat (walau kurang akurat) atau gunakan getCurrentPosition biasa
       setTimeout(() => {
         if (!hasResolved) {
           cleanup();
@@ -300,7 +280,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Prioritas: Tampilkan lokasi Pulang jika sudah pulang, jika belum tampilkan Masuk
     let lat: number | undefined;
     let lon: number | undefined;
 
@@ -315,13 +294,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (lat && lon) {
       this.locationName = 'Memuat alamat...';
 
-      // Menggunakan OpenStreetMap Nominatim API (Gratis)
       const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`;
 
       this.http.get<any>(url).subscribe({
         next: (res) => {
-          // Ambil nama jalan atau display_name
-          // Tips: res.address.road biasanya nama jalan, res.display_name alamat lengkap
           const address = res.address;
           const shortAddress = [address.road, address.suburb, address.city]
             .filter(Boolean) // Hapus yang undefined
@@ -331,7 +307,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.cdr.detectChanges();
         },
         error: () => {
-          this.locationName = `${lat}, ${lon}`; // Fallback ke koordinat jika API gagal
+          this.locationName = `${lat}, ${lon}`;
           this.cdr.detectChanges();
         }
       });
@@ -340,8 +316,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  // --- UI HELPERS ---
-
   getStatusLabel(): string {
     if (!this.attendanceData?.clockInTime) return 'Belum Absen';
     if (!this.attendanceData?.clockOutTime) return 'Sedang Bekerja';
@@ -349,8 +323,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   getStatusClass(): string {
-    if (!this.attendanceData?.clockInTime) return 'badge-pending'; // Perlu CSS badge-pending
-    if (!this.attendanceData?.clockOutTime) return 'badge-working'; // Perlu CSS badge-working
+    if (!this.attendanceData?.clockInTime) return 'badge-pending';
+    if (!this.attendanceData?.clockOutTime) return 'badge-working';
     return 'badge-success'; // Perlu CSS badge-success
   }
 

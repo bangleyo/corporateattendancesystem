@@ -1,17 +1,14 @@
 import {Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {environment} from '../../environments/environment';
-import {AttendanceDetail} from '../models/attendance.model';
 import {map, Observable} from 'rxjs';
 import {DailyAttendance} from '../models/daily_attendance.model';
 
-// Interface untuk respon list (History)
 interface ApiResponseList {
   status: string;
   data: DailyAttendance[];
 }
 
-// Interface untuk respon single (Clock In/Out/Today)
 interface ApiResponseSingle {
   status: string;
   data: DailyAttendance | null;
@@ -19,8 +16,6 @@ interface ApiResponseSingle {
 
 @Injectable({ providedIn: 'root' })
 export class AttendanceService {
-  // Sesuaikan endpoint dengan controller backend (/attendance)
-  // Pastikan tidak double slash (misal: /api/v1/attendance)
   private apiUrl = `${environment.apiUrl || 'http://localhost:9191/api/v1'}/attendance`;
 
   constructor(private http: HttpClient) {}
@@ -34,7 +29,7 @@ export class AttendanceService {
     // 1. Ambil tanggal hari ini berdasarkan Waktu Lokal (Browser/Laptop User)
     const now = new Date();
     const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0'); // Ingat: getMonth() mulai dari 0
+    const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
 
     // Gabungkan menjadi format YYYY-MM-DD
@@ -51,8 +46,6 @@ export class AttendanceService {
     // 3. Request ke Backend
     return this.http.get<ApiResponseSingle>(this.apiUrl, { params }).pipe(
       map(response => {
-        // Pastikan response.data dicek apakah Array atau bukan
-        // (Sesuai perbaikan sebelumnya agar Dashboard tidak error)
         let firstData = null;
 
         if (response.data) {
@@ -70,7 +63,7 @@ export class AttendanceService {
   }
 
   /**
-   * Melakukan Clock In (Absen Masuk)
+   * Clock In (Absen Masuk)
    */
   clockIn(qrToken: string, latitude: number, longitude: number): Observable<any> {
     const body = {
@@ -82,7 +75,7 @@ export class AttendanceService {
   }
 
   /**
-   * Melakukan Clock Out (Absen Pulang)
+   * Clock Out (Absen Pulang)
    */
   clockOut(qrToken: string, latitude: number, longitude: number): Observable<any> {
     const body = {
@@ -97,11 +90,11 @@ export class AttendanceService {
    * (Opsional) Mengambil History Lengkap (Bulanan/Tahunan)
    */
   getHistory(
-    employeeCode?: string,       // Opsional: Jika kosong = Semua User (Mode Admin/HR)
-    filterType: string = 'DAILY',// Default DAILY
-    date?: string,               // Opsional: YYYY-MM-DD
-    month?: number,              // Opsional: 1-12
-    year?: number                // Opsional: 2026
+    employeeCode?: string,
+    filterType: string = 'DAILY',
+    date?: string,
+    month?: number,
+    year?: number
   ): Observable<ApiResponseList> {
 
     let params = new HttpParams().set('filterType', filterType);
@@ -120,7 +113,7 @@ export class AttendanceService {
     date?: string,
     month?: number,
     year?: number
-  ): Observable<Blob> { // Return type adalah Blob (File)
+  ): Observable<Blob> {
 
     let params = new HttpParams().set('filterType', filterType);
 
@@ -129,11 +122,9 @@ export class AttendanceService {
     if (month) params = params.set('month', month.toString());
     if (year) params = params.set('year', year.toString());
 
-    // Endpoint khusus download (misal: /api/v1/attendance/export)
-    // Pastikan endpoint ini sudah dibuat di Backend
     return this.http.get(`${this.apiUrl}/export`, {
       params,
-      responseType: 'blob' // Wajib ada untuk download file
+      responseType: 'blob'
     });
   }
 }

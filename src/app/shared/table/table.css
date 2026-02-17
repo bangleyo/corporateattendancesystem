@@ -1,4 +1,3 @@
-/* --- CONTAINER & LAYOUT --- */
 .admin-table-container {
   width: 100%;
   border-radius: 12px;
@@ -17,7 +16,6 @@
   border-top-right-radius: 12px;
 }
 
-/* --- TABLE BASE --- */
 .responsive-table {
   width: 100%;
   border-collapse: collapse;

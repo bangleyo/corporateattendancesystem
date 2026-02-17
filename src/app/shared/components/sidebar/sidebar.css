@@ -1,4 +1,3 @@
-/* Sidebar Main Container */
 .sidebar {
   width: 280px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -17,13 +16,11 @@
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* Mini Sidebar State (Desktop) */
 .sidebar.collapsed {
   width: 80px;
   padding: 24px 12px;
 }
 
-/* --- HEADER SECTION --- */
 .sidebar-header {
   display: flex;
   align-items: center;
@@ -215,36 +212,29 @@
   background: rgba(255, 50, 50, 0.2);
 }
 
-/* --- RESPONSIVE LOGIC (UBAH TOTAL DISINI) --- */
 @media (max-width: 768px) {
   .sidebar {
-    /* DEFAULT STATE (isCollapsed = true): Sembunyi ke kiri (-100%) */
-    width: 280px !important; /* Tetap lebar penuh saat muncul */
+    width: 280px !important;
     transform: translateX(-100%);
-    z-index: 1000; /* Di atas segalanya */
-    padding: 24px 20px; /* Padding normal */
+    z-index: 1000;
+    padding: 24px 20px;
   }
 
-  /* STATE: MENU DIBUKA (class .collapsed HILANG) */
-  /* Di Desktop: !collapsed = lebar. Di Mobile: !collapsed = muncul */
   .sidebar:not(.collapsed) {
-    transform: translateX(0); /* Geser masuk */
+    transform: translateX(0);
     box-shadow: 10px 0 30px rgba(0,0,0,0.5);
   }
 
-  /* STATE: MENU DITUTUP (class .collapsed ADA) */
   .sidebar.collapsed {
-    width: 280px !important; /* Jangan mengecil jadi 80px */
-    transform: translateX(-100%); /* Sembunyi */
-    padding: 24px 20px; /* Tetap padding normal */
+    width: 280px !important;
+    transform: translateX(-100%);
+    padding: 24px 20px;
   }
 
-  /* Sembunyikan toggle internal sidebar (karena sudah ada di topbar) */
   .toggle-sidebar {
     display: none !important;
   }
 
-  /* Paksa konten tampil normal, abaikan style "collapsed" desktop */
   .sidebar.collapsed .nav-text,
   .sidebar.collapsed .sidebar-title,
   .sidebar.collapsed .user-card,

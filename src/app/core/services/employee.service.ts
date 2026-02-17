@@ -4,7 +4,6 @@ import {Observable} from 'rxjs';
 import {environment} from '../../environments/environment';
 import {Employee} from '../models/employee.model';
 
-// Interface untuk membungkus respon standar (GlobalResponseHandler)
 interface ApiResponse<T> {
   status: string;
   message: string;
@@ -13,7 +12,6 @@ interface ApiResponse<T> {
 
 @Injectable({ providedIn: 'root' })
 export class EmployeeService {
-  // Endpoint sesuai controller: /api/v1/employees
   private readonly apiUrl = `${environment.apiUrl || 'http://localhost:9191/api/v1'}/employees`;
 
   constructor(private http: HttpClient) {}

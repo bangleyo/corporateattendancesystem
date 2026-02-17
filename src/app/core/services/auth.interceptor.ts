@@ -19,7 +19,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       // JIKA TOKEN EXPIRED ATAU TIDAK VALID (401)
       if (error.status === 401) {
-        authService.logout(); // Tendang ke login
+        authService.logout();
       }
       return throwError(() => error);
     })

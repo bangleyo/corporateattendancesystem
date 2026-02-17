@@ -1,8 +1,3 @@
-/* ========================================
-   src/styles/shared/qr-modal.css
-   Shared QR Scanner Modal Component
-========================================= */
-
 .qr-modal {
   position: fixed;
   top: 0;
@@ -24,7 +19,7 @@
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(4px); /* Efek blur agar fokus ke modal */
+  backdrop-filter: blur(4px);
 }
 
 .qr-modal-content {
@@ -32,7 +27,7 @@
   top: 50%;
   left: 50%;
   width: 90%;
-  max-width: 420px; /* Sedikit diperlebar agar lega di desktop */
+  max-width: 420px;
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
@@ -78,27 +73,24 @@
   background: rgba(255, 255, 255, 0.3);
 }
 
-/* --- SCANNER AREA FIXES --- */
 .qr-scanner-container {
   display: flex;
   align-items: center;
   justify-content: center;
 
-  /* Tinggi fix, tapi fleksibel di mobile (lihat media query bawah) */
   height: 320px;
   width: 100%;
 
-  padding: 0; /* Hapus padding agar video bisa full */
+  padding: 0;
   position: relative;
-  background-color: #000; /* Background hitam saat loading kamera */
-  overflow: hidden; /* PENTING: Mencegah video luber keluar container */
+  background-color: #000;
+  overflow: hidden;
 }
 
 #qrVideo {
-  /* SOLUSI OVERLAP: Paksa video agar tidak pernah lebih besar dari container */
   width: 100%;
   height: 100%;
-  object-fit: cover; /* Memastikan video full tanpa gepeng */
+  object-fit: cover;
 }
 
 .qr-overlay {
@@ -119,11 +111,10 @@
   width: 240px;
   height: 240px;
   border-radius: 20px;
-  box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.5); /* Efek gelap di luar kotak fokus */
+  box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.5);
   border: 2px solid rgba(255, 255, 255, 0.5);
 }
 
-/* Sudut-sudut bingkai scan (Corner Markers) */
 .qr-frame::after {
   content: '';
   position: absolute;
@@ -163,12 +154,12 @@
   font-weight: 500;
   text-shadow: 0 2px 4px rgba(0,0,0,0.5);
   position: absolute;
-  bottom: 20px; /* Teks instruksi selalu di dalam area hitam video */
+  bottom: 20px;
 }
 
 /* --- STATUS & BUTTONS (SPACING FIX) --- */
 .qr-status {
-  margin: 24px 24px 16px; /* Memberi jarak aman dari area video (Top Margin 24px) */
+  margin: 24px 24px 16px;
   padding: 12px;
   border-radius: 10px;
   background: #f1f5f9;
@@ -181,9 +172,9 @@
 
 /* Button Batal (Ghost Style) */
 .btn-secondary {
-  display: block; /* Block agar mudah di-center */
+  display: block;
   width: fit-content;
-  margin: 0 auto 24px; /* Center horizontal + Jarak bawah */
+  margin: 0 auto 24px;
   padding: 10px 32px;
 
   font-size: 0.95rem;
@@ -208,19 +199,18 @@
   .qr-modal-content {
     width: 85%;
     max-width: 360px;
-    margin: 0; /* Pastikan tidak ada margin yg menggeser posisi center */
+    margin: 0;
   }
 
   .qr-scanner-container {
-    height: 280px; /* Kurangi tinggi scanner di HP agar tidak makan tempat */
+    height: 280px;
   }
 
   .qr-frame {
-    width: 200px; /* Perkecil kotak fokus */
+    width: 200px;
     height: 200px;
   }
 
-  /* Geser sedikit instruksi teks ke atas di layar kecil */
   .qr-overlay p {
     bottom: 15px;
     font-size: 13px;

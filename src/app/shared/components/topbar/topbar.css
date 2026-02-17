@@ -78,19 +78,17 @@
   border: 2px solid rgba(255, 255, 255, 0.1);
 }
 
-/* RESPONSIVE MOBILE */
 @media (max-width: 768px) {
   :host {
-    /* [UBAH] Reset posisi agar full width */
     left: 0 !important;
     width: 100% !important;
-    z-index: 101; /* Pastikan di atas overlay sidebar */
+    z-index: 101;
   }
 
   .navbar {
-    margin: 0; /* Hilangkan margin floating */
+    margin: 0;
     padding: 12px 16px;
-    border-radius: 0; /* Jadi kotak penuh */
+    border-radius: 0;
   }
 
   .navbar-title {
@@ -102,7 +100,6 @@
     display: none;
   }
 
-  /* [BARU] Munculkan tombol menu */
   .mobile-toggle {
     display: block;
   }

@@ -14,7 +14,7 @@ type FormStatus = 'idle' | 'loading' | 'success' | 'error';
   styleUrls: [
     '../../../styles/shared/header.css',
     './profile.css',
-    '../../../styles/shared/admin-pages.css'
+    '../../../styles/shared/hr-pages.css'
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
@@ -78,7 +78,6 @@ export class ProfileComponent {
    */
   togglePasswordVisibility(type: 'current' | 'new' | 'confirm'): void {
     const prop = `show${this.capitalize(type)}Password` as keyof this;
-    // TypeScript trick untuk toggle boolean property dynamic
     (this as any)[prop] = !(this as any)[prop];
   }
 

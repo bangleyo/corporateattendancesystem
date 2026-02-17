@@ -5,19 +5,10 @@ import {AuthService} from '../../../core/services/auth.service';
 import {HeaderService} from '../../../core/services/header.service';
 import {LayoutService} from '../../../core/services/layout.service';
 import {Employee} from '../../../core/models/employee.model';
-import {EmployeeService} from '../../../core/services/employee.service';
 
 export enum UserRole {
   STAFF = 'STAFF',
   HR = 'HR',
-}
-
-interface UserSession {
-  readonly role: UserRole;
-  readonly username: string;
-  readonly name: string;
-  readonly nim: string;
-  readonly major: string;
 }
 
 @Component({
@@ -71,7 +62,7 @@ export class SidebarComponent implements OnInit {
     const currentUser = this.user();
     if (!currentUser) return false;
 
-    const prefix = currentUser.role === UserRole.HR ? '/admin' : '';
+    const prefix = currentUser.role === UserRole.HR ? '/hr' : '';
     const fullPath = `${prefix}/${basePath}`;
 
     return this.router.url.includes(fullPath);
@@ -82,7 +73,7 @@ export class SidebarComponent implements OnInit {
     if (!currentUser) return;
 
     this.headerService.updateTitle(title);
-    const routePrefix = currentUser.role === UserRole.HR ? '/admin' : '';
+    const routePrefix = currentUser.role === UserRole.HR ? '/hr' : '';
     const targetRoute = `${routePrefix}/${path}`;
 
     try {

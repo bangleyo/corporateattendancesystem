@@ -1,19 +1,11 @@
-/* ==========================================================================
-   src/styles/shared/admin-pages.css
-   SHARED STYLES FOR ADMIN PAGES
-   Contains: Page Actions, Modals, Toasts, Utilities
-   ========================================================================== */
-
 :host {
   display: block;
-  /* PERBAIKAN UTAMA: */
   width: 100%;
-  max-width: 100%; /* Mengunci agar tidak pernah lebih lebar dari layar/parent */
-  box-sizing: border-box; /* Padding dihitung di dalam lebar, bukan menambah lebar */
+  max-width: 100%;
+  box-sizing: border-box;
 
-  /* Samakan padding ini dengan margin/padding Topbar agar sejajar */
   padding: 20px;
-  overflow-x: hidden; /* Mencegah scroll pada body page, memaksa scroll di table */
+  overflow-x: hidden;
 }
 
 /* --------------------------------------------------------------------------
@@ -24,16 +16,14 @@
   justify-content: flex-end;
   margin-bottom: 20px;
 
-  /* Agar tombol turun ke bawah jika layar sangat sempit (opsional) */
   flex-wrap: wrap;
   gap: 10px;
 }
 
-/* Primary Add Button (Gradient) */
 .btn-add {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  padding: 10px 24px; /* Sedikit diperlebar agar gagah */
+  padding: 10px 24px;
   border-radius: 8px;
   border: none;
   font-weight: 600;
@@ -41,7 +31,6 @@
   box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
   transition: transform 0.2s;
 
-  /* Text tidak boleh wrap */
   white-space: nowrap;
 }
 
@@ -50,7 +39,6 @@
   box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
 }
 
-/* Secondary Action Buttons (e.g. Download, View Course) */
 .btn-outline-blue, .btn-download {padding: 10px 20px;
   background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); /* Warna Hijau */
   color: white;
@@ -431,7 +419,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.1s;
-  height: 42px; /* Samakan tinggi dengan input */
+  height: 42px;
 }
 
 .btn-filter:hover {
@@ -448,23 +436,18 @@
 .filter-actions {
   display: flex;
   gap: 10px;
-  align-self: flex-end; /* Posisi di bawah sejajar input */
-  margin-left: auto;    /* Dorong ke kanan mentok di Desktop */
+  align-self: flex-end;
+  margin-left: auto;
 }
 
-/* --- TAMBAHAN BARU --- */
-/* Memaksa semua input (Select & Input Number) di filter punya lebar sama di Desktop */
 .filter-container .form-control {
-  width: 200px; /* Atur lebar fix agar seragam (Tahun = Bulan = Tipe) */
+  width: 200px;
   min-width: 200px;
 }
 
-/* Khusus Container Tombol Download agar tidak kena efek width 200px */
 .filter-container .form-group:last-child .btn-download {
-  width: auto; /* Biarkan tombol menyesuaikan isi teksnya */
+  width: auto;
 }
-
-/* ... CSS Sisa ... */
 
 .form-group {
   display: flex;
@@ -474,26 +457,20 @@
 
 @media (max-width: 768px) {
 
-  /* Update untuk Filter Container di Mobile */
   .filter-container {
     flex-direction: column;
     align-items: stretch;
   }
 
-  /* Pastikan form-group mengambil lebar penuh */
   .filter-container .form-group {
     width: 100%;
   }
 
-  /* --- PERBAIKAN DI SINI --- */
-  /* Gunakan selector yang lebih spesifik (.filter-container .form-control)
-     agar bisa menimpa aturan width: 200px dari desktop */
   .filter-container .form-control {
-    width: 100% !important; /* Paksa lebar 100% */
-    min-width: 0;           /* Reset min-width 200px */
+    width: 100% !important;
+    min-width: 0;
   }
 
-  /* Reset Wrapper Tombol Download di Mobile */
   .download-wrapper {
     margin-left: 0;
     align-self: stretch;
@@ -501,14 +478,12 @@
     margin-top: 10px;
   }
 
-  /* Tombol Download Full Width */
   .download-wrapper .btn-download {
     width: 100%;
     justify-content: center;
   }
 }
 
-/* 1. Tampilan Desktop: Dorong ke kanan & sejajar bawah */
 .download-wrapper {
   align-self: flex-end;
   margin-left: auto;

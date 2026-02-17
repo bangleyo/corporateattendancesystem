@@ -40,8 +40,8 @@
         <li class="nav-item">
           <button
             class="nav-link"
-            [class.active]="isRouteActive('class-session')"
-            (click)="navigateTo('class-session', 'QR Code')"
+            [class.active]="isRouteActive('qr-code')"
+            (click)="navigateTo('qr-code', 'QR Code')"
             title="QR Code">
             <span class="nav-icon">👨‍🏫</span>
             <span class="nav-text" *ngIf="!isCollapsed()">QR Code</span>
@@ -50,8 +50,8 @@
         <li class="nav-item">
           <button
             class="nav-link"
-            [class.active]="isRouteActive('student')"
-            (click)="navigateTo('student', 'Karyawan')"
+            [class.active]="isRouteActive('employee')"
+            (click)="navigateTo('employee', 'Karyawan')"
             title="Karyawan">
             <span class="nav-icon">👨</span>
             <span class="nav-text" *ngIf="!isCollapsed()">Karyawan</span>

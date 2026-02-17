@@ -18,7 +18,6 @@
   margin-left: 80px;
 }
 
-/* [BARU] Overlay style default hidden */
 .mobile-backdrop {
   display: none;
 }
@@ -26,14 +25,12 @@
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .main-content {
-    /* [UBAH] Konten full width, tidak didorong sidebar */
     margin-left: 0 !important;
-    padding-top: 80px; /* Sesuaikan tinggi navbar mobile */
+    padding-top: 80px;
     padding-right: 16px;
     padding-left: 16px;
   }
 
-  /* [BARU] Tampilkan overlay gelap */
   .mobile-backdrop {
     display: block;
     position: fixed;
@@ -42,7 +39,7 @@
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.5);
-    z-index: 95; /* Di bawah sidebar, di atas konten */
+    z-index: 95;
     backdrop-filter: blur(2px);
     animation: fadeIn 0.2s ease-out;
   }

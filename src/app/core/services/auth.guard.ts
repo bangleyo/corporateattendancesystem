@@ -10,6 +10,5 @@ export const authGuard: CanActivateFn = (): boolean | UrlTree => {
     return true;
   }
 
-  // Redirect ke login menggunakan UrlTree (Best Practice)
   return router.createUrlTree(['/login']);
 };
